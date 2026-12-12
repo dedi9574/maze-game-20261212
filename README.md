@@ -12,7 +12,8 @@ never shows the route. Every run is timed and step-counted, and leftover oil
 turns into score.
 
 Controls: WASD / arrow keys to move, click a corridor to walk there,
-Shift to hurry, Space for a chalk mark, R to restart a depth, M to mute.
+Shift to hurry, Space for a chalk mark, R to restart a depth, M to mute,
+P (or Esc) to pause — the oil, wisps and clock freeze until you resume.
 
 ## Run it
 

@@ -1,6 +1,7 @@
 // Lantern Deep — game state, input and the main loop.
 // Move with WASD / arrows or click a corridor to walk there. Collect every
 // brass key to open the exit gate, beat the lantern oil, mind the wisps.
+// Press P to pause: the oil, the wisps and the clock all hold still.
 
 import { generateMaze, findPath, farthestCell, deadEnds, distanceField, openNeighbours, makeRng } from './maze.js';
 import { LEVELS, SCORE } from './levels.js';
@@ -26,6 +27,7 @@ const state = {
   oil: 0, elapsed: 0, steps: 0, score: 0,
   totalSteps: 0, totalGems: 0,
   message: '', messageT: 0,
+  paused: false,
 };
 
 let move = null; // {fromX, fromY, toX, toY, prog} cell-to-cell glide
@@ -99,6 +101,8 @@ function setupDepth(index, keepScore = true) {
   if (!keepScore) { state.score = 0; state.totalSteps = 0; state.totalGems = 0; }
   scoreAtDepthStart = state.score;
   move = null;
+  state.paused = false;
+  held.clear();
   invulnerableT = 0;
   exploreAround(0, 0);
 }
@@ -258,6 +262,7 @@ function updateWisps(dt) {
 }
 
 function update(dt) {
+  if (state.paused) return; // oil, wisps and clock all freeze while paused
   if (state.messageT > 0) state.messageT -= dt;
   if (state.screen !== 'play') return;
   state.elapsed += dt;
@@ -300,6 +305,13 @@ window.addEventListener('keydown', (event) => {
   if (key === 'enter' && state.screen !== 'play') { advance(); return; }
   if (key === 'm') { setMuted(!isMuted()); say(isMuted() ? 'Sound off' : 'Sound on'); return; }
   if (state.screen !== 'play') return;
+  if ((key === 'p' || key === 'escape') && !event.repeat) {
+    state.paused = !state.paused;
+    held.clear(); // no stuck movement keys when resuming
+    sfx.click();
+    return;
+  }
+  if (state.paused) return; // only P / Esc (and M) work while paused
   if (key === 'r') {
     state.score = scoreAtDepthStart;
     setupDepth(state.levelIndex, true);
@@ -327,6 +339,7 @@ window.addEventListener('keyup', (event) => {
 });
 
 canvas.addEventListener('click', (event) => {
+  if (state.paused) return; // clicks do not queue a walk while paused
   if (state.screen !== 'play') { advance(); return; }
   const rect = canvas.getBoundingClientRect();
   const mx = ((event.clientX - rect.left) / rect.width) * VIEW.w;

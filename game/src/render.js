@@ -118,8 +118,9 @@ function drawLeftPanel(ctx, state) {
     'Mouse: click a corridor to walk there',
     'Shift: hurry   Space: chalk mark',
     'R: restart depth   M: mute',
+    'P: pause / resume',
   ];
-  lines.forEach((line, i) => ctx.fillText(line, x, LEFT.y + 372 + i * 19));
+  lines.forEach((line, i) => ctx.fillText(line, x, LEFT.y + 366 + i * 18));
 }
 
 function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
@@ -397,7 +398,12 @@ export function drawGame(ctx, state, t) {
     ctx.textAlign = 'left';
   }
 
-  if (state.screen === 'title') {
+  if (state.paused && state.screen === 'play') {
+    overlay(ctx, 'PAUSED', [
+      'The lantern holds its breath — oil and wisps are frozen.',
+      `${state.level.name} · oil left ${formatTime(state.oil)} · score ${state.score}`,
+    ], 'Press P to resume');
+  } else if (state.screen === 'title') {
     overlay(ctx, 'LANTERN DEEP', [
       'Five depths of maze, one lantern, and oil that never stops burning.',
       'Find the brass keys, open the gate, and reach the EXIT in time.',
